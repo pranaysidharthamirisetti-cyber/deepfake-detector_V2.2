@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deepfake Detector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="#a78bfa" stroke-width="2"/>
+          <path d="M12 6v6l4 2" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="3" fill="#7c3aed"/>
+        </svg>
+        <span class="logo-text">Deepfake Detector</span>
+      </div>
+      <div class="header-actions">
+        <span id="backend-status" class="backend-status checking">⬤ Checking…</span>
+        <button id="btn-settings" class="icon-btn" title="Settings">⚙️</button>
+        <button id="btn-history" class="icon-btn" title="History">📋</button>
+      </div>
+    </header>
+
+    <!-- Demo mode banner -->
+    <div class="demo-banner">
+      <label class="demo-row">
+        <span class="demo-label">🧪 Demo mode</span>
+        <input type="checkbox" id="demo-toggle" checked>
+        <span class="demo-hint">No backend needed · <a href="#" id="link-settings">Configure real backend</a></span>
+      </label>
+    </div>
+
+    <nav class="tab-bar">
+      <button class="tab active" data-tab="upload">Upload</button>
+      <button class="tab" data-tab="url">URL</button>
+      <button class="tab" data-tab="stats">Stats</button>
+    </nav>
+
+    <!-- Upload Tab -->
+    <div id="tab-upload" class="tab-content active">
+      <div id="drop-zone" class="drop-zone">
+        <div class="drop-icon">📁</div>
+        <p class="drop-label">Drop image or video here</p>
+        <p class="drop-sub">or</p>
+        <label class="btn btn-primary file-label">
+          Browse File
+          <input type="file" id="file-input" accept="image/*,video/*" hidden>
+        </label>
+        <p class="drop-formats">JPG · PNG · WebP · MP4 · MOV</p>
+      </div>
+      <button id="btn-scan-page" class="btn btn-outline full-width" style="margin-top:8px;">
+        🌐 Scan All Images on This Page
+      </button>
+    </div>
+
+    <!-- URL Tab -->
+    <div id="tab-url" class="tab-content">
+      <div class="url-section">
+        <label class="form-label">Image or Video URL</label>
+        <input type="url" id="url-input" class="input" placeholder="https://example.com/image.jpg">
+        <button id="btn-analyze-url" class="btn btn-primary full-width">Analyze URL</button>
+      </div>
+    </div>
+
+    <!-- Stats Tab -->
+    <div id="tab-stats" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-label">Total Scans</span>
+        </div>
+        <div class="stat-card real">
+          <span class="stat-num" id="stat-real">0</span>
+          <span class="stat-label">Real</span>
+        </div>
+        <div class="stat-card fake">
+          <span class="stat-num" id="stat-fake">0</span>
+          <span class="stat-label">Deepfakes</span>
+        </div>
+      </div>
+      <div class="rate-section">
+        <div class="rate-bar-wrap"><div id="fake-rate-bar" class="rate-bar"></div></div>
+        <span id="fake-rate-label" class="rate-label">No scans yet</span>
+      </div>
+      <button id="btn-clear" class="btn btn-outline full-width" style="margin-top:10px;">🗑 Clear History</button>
+    </div>
+
+    <!-- Result Panel -->
+    <div id="result-panel" class="result-panel hidden">
+      <div id="result-icon" class="result-icon">🔍</div>
+      <div id="result-label" class="result-label">—</div>
+      <div id="demo-badge" class="demo-result-badge hidden">🧪 Demo result</div>
+      <div id="uncertain-banner" class="uncertain-banner hidden"></div>
+
+      <div class="confidence-row">
+        <span class="conf-label">Confidence</span>
+        <div class="conf-bar-wrap">
+          <div id="conf-bar" class="conf-bar"></div>
+        </div>
+        <span id="conf-pct" class="conf-pct">—</span>
+      </div>
+
+      <div id="prob-row" class="prob-row hidden">
+        <div class="prob-col real">
+          <span class="prob-val" id="prob-real">—</span>
+          <span class="prob-key">Real prob</span>
+        </div>
+        <div class="prob-col fake">
+          <span class="prob-val" id="prob-fake">—</span>
+          <span class="prob-key">Fake prob</span>
+        </div>
+      </div>
+
+      <div id="checks-section" class="checks-section hidden">
+        <p class="checks-title">Advanced Checks</p>
+        <ul id="checks-list" class="checks-list"></ul>
+      </div>
+
+      <div id="frame-info" class="frame-info hidden">
+        <span id="frame-count"></span>
+      </div>
+
+      <button id="btn-new-scan" class="btn btn-outline full-width" style="margin-top:10px;">← New Scan</button>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="spinner-lg"></div>
+      <p id="loading-text" class="loading-text">Analyzing…</p>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="error-banner" class="error-banner hidden">
+      <span id="error-msg"></span>
+      <button id="btn-dismiss-error">✕</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+  <script>
+    // Inline: settings link
+    document.getElementById('link-settings')?.addEventListener('click', e => {
+      e.preventDefault();
+      chrome.tabs.create({ url: chrome.runtime.getURL('pages/settings.html') });
+    });
+  </script>
+</body>
+</html>
